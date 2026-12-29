@@ -3,67 +3,172 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>লটারি অটো বট — ব্যাকএন্ড ড্যাশবোর্ড</title>
+  <title>লটারি অটো বট — অ্যানিমেটেড ব্যাকএন্ড মেশিন ড্যাশবোর্ড</title>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+Bengali:wght@400;600;700&display=swap" rel="stylesheet">
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       font-family: 'Noto Serif Bengali', system-ui, sans-serif;
-      background: radial-gradient(circle at top left, #1e293b, #0f172a 60%, #020617);
+      background: radial-gradient(circle at 15% 15%, #1e293b, #0f172a 55%, #020617);
       color: #f8fafc;
       min-height: 100vh;
       padding: 20px;
+      overflow-x: hidden;
     }
-    .container { max-width: 1050px; margin: 0 auto; }
+    .container { max-width: 1100px; margin: 0 auto; }
     .glass {
       background: rgba(255, 255, 255, 0.06);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
       border: 1px solid rgba(255, 255, 255, 0.14);
-      border-radius: 16px;
+      border-radius: 18px;
       padding: 20px;
       margin-bottom: 18px;
-      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.35);
+      box-shadow: 0 10px 36px rgba(0, 0, 0, 0.4);
     }
     header {
       display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
     }
-    h1 { font-size: 1.5rem; }
+    h1 { font-size: 1.55rem; display: flex; align-items: center; gap: 10px; }
+    .gear {
+      display: inline-block;
+      animation: spinSlow 6s linear infinite;
+    }
+    .gear.fast { animation: spinSlow 1.4s linear infinite; color: #fde047; }
+    @keyframes spinSlow { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
     .sub { color: #cbd5e1; font-size: 0.9rem; margin-top: 4px; }
     .badge {
-      padding: 6px 14px; border-radius: 999px; font-weight: 700; font-size: 0.9rem;
-      border: 1px solid rgba(255,255,255,0.2);
+      padding: 6px 14px; border-radius: 999px; font-weight: 700; font-size: 0.88rem;
+      border: 1px solid rgba(255,255,255,0.2); display: inline-flex; align-items: center; gap: 6px;
     }
-    .idle { background: rgba(148,163,184,0.25); color: #e2e8f0; }
-    .running { background: rgba(250,204,21,0.2); color: #fde047; }
-    .success { background: rgba(34,197,94,0.2); color: #86efac; }
-    .error { background: rgba(239,68,68,0.25); color: #fca5a5; }
+    .dot {
+      width: 9px; height: 9px; border-radius: 50%; background: currentColor;
+    }
+    .running .dot, .idle .dot { animation: pulseDot 1.2s ease-in-out infinite; }
+    @keyframes pulseDot {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.45); opacity: 0.45; }
+    }
+    .idle { background: rgba(148,163,184,0.22); color: #e2e8f0; }
+    .running { background: rgba(250,204,21,0.22); color: #fde047; border-color: rgba(250,204,21,0.5); }
+    .success { background: rgba(34,197,94,0.22); color: #86efac; border-color: rgba(34,197,94,0.5); }
+    .error { background: rgba(239,68,68,0.25); color: #fca5a5; border-color: rgba(239,68,68,0.5); }
+
+    .btn-group { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .links a, button {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 8px 15px; border-radius: 10px; text-decoration: none;
+      color: #fff; background: rgba(56,189,248,0.2); border: 1px solid rgba(56,189,248,0.45);
+      cursor: pointer; font-family: inherit; font-size: 0.88rem; transition: 0.2s ease;
+    }
+    .links a:hover, button:hover { background: rgba(56,189,248,0.38); transform: translateY(-1px); }
+    button.demo-btn {
+      background: linear-gradient(135deg, rgba(168,85,247,0.45), rgba(56,189,248,0.45));
+      border-color: rgba(192,132,252,0.7);
+      font-weight: 700;
+    }
+
+    /* Animated Processing Bar */
+    .progress-header {
+      display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; font-size: 0.95rem;
+    }
+    .pct { font-weight: 700; color: #38bdf8; font-size: 1.15rem; }
+    .progress-track {
+      width: 100%; height: 18px; background: rgba(15,23,42,0.85);
+      border-radius: 999px; overflow: hidden; border: 1px solid rgba(255,255,255,0.12);
+      position: relative;
+    }
+    .progress-fill {
+      height: 100%; width: 0%;
+      background: linear-gradient(90deg, #0ea5e9, #8b5cf6, #22c55e, #0ea5e9);
+      background-size: 200% 100%;
+      border-radius: 999px;
+      transition: width 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+      animation: shimmer 2.2s linear infinite;
+      box-shadow: 0 0 18px rgba(56,189,248,0.55);
+    }
+    .progress-fill.error-fill {
+      background: linear-gradient(90deg, #ef4444, #f97316, #ef4444);
+      background-size: 200% 100%;
+      box-shadow: 0 0 18px rgba(239,68,68,0.55);
+    }
+    @keyframes shimmer { 0% { background-position: 0% 50%; } 100% { background-position: 200% 50%; } }
+
+    /* Machine Pipeline Nodes */
+    .pipeline {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+      gap: 10px;
+      margin-top: 18px;
+    }
+    .node {
+      background: rgba(15,23,42,0.65);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 14px;
+      padding: 12px 10px;
+      text-align: center;
+      transition: all 0.35s ease;
+      position: relative;
+    }
+    .node .icon { font-size: 1.5rem; margin-bottom: 6px; display: block; }
+    .node .label { font-size: 0.78rem; color: #cbd5e1; line-height: 1.3; }
+    .node .state-txt { font-size: 0.7rem; margin-top: 5px; color: #64748b; }
+
+    .node.active {
+      border-color: #facc15;
+      background: rgba(250,204,21,0.14);
+      box-shadow: 0 0 20px rgba(250,204,21,0.28);
+      transform: translateY(-3px);
+    }
+    .node.active .icon { animation: bounceIcon 0.9s ease-in-out infinite; }
+    .node.active .state-txt { color: #fde047; font-weight: 700; }
+
+    .node.done {
+      border-color: #22c55e;
+      background: rgba(34,197,94,0.13);
+    }
+    .node.done .state-txt { color: #86efac; font-weight: 700; }
+
+    .node.fail {
+      border-color: #ef4444;
+      background: rgba(239,68,68,0.16);
+      box-shadow: 0 0 18px rgba(239,68,68,0.25);
+    }
+    .node.fail .state-txt { color: #fca5a5; font-weight: 700; }
+
+    @keyframes bounceIcon {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-5px); }
+    }
+
     .grid {
       display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px;
     }
-    .stat-label { font-size: 0.85rem; color: #94a3b8; }
-    .stat-val { font-size: 1.05rem; font-weight: 700; margin-top: 6px; word-break: break-word; }
-    .links a, button {
-      display: inline-block; margin-right: 10px; margin-top: 8px;
-      padding: 8px 14px; border-radius: 10px; text-decoration: none;
-      color: #fff; background: rgba(56,189,248,0.2); border: 1px solid rgba(56,189,248,0.45);
-      cursor: pointer; font-family: inherit; font-size: 0.9rem;
-    }
-    .links a:hover, button:hover { background: rgba(56,189,248,0.35); }
+    .stat-label { font-size: 0.82rem; color: #94a3b8; }
+    .stat-val { font-size: 1.02rem; font-weight: 700; margin-top: 6px; word-break: break-word; }
+
     .step-item {
       display: flex; justify-content: space-between; align-items: flex-start; gap: 12px;
       padding: 10px 12px; border-radius: 10px; background: rgba(15,23,42,0.55);
       margin-top: 8px; border-left: 4px solid #64748b;
+      animation: fadeIn 0.4s ease;
     }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
     .step-ok { border-left-color: #22c55e; }
     .step-running { border-left-color: #eab308; }
     .step-error { border-left-color: #ef4444; }
-    table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 0.9rem; }
+
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 0.88rem; }
     th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid rgba(255,255,255,0.1); }
     th { color: #94a3b8; }
+
     .err-box {
       background: rgba(239,68,68,0.15); border: 1px solid rgba(239,68,68,0.45);
-      padding: 12px; border-radius: 10px; color: #fecaca; margin-top: 10px; display: none;
+      padding: 12px; border-radius: 10px; color: #fecaca; margin-top: 12px; display: none;
+    }
+    .info-note {
+      font-size: 0.82rem; color: #94a3b8; margin-top: 10px; line-height: 1.5;
     }
   </style>
 </head>
@@ -72,15 +177,40 @@
     <div class="glass">
       <header>
         <div>
-          <h1>🎰 লটারি অটো বট — ব্যাকএন্ড ড্যাশবোর্ড</h1>
-          <div class="sub">প্রতিদিন ১টা, ৬টা ও ৮টার অটোমেটিক PDF → Google Docs → অডিও → ভিডিও → YouTube স্ট্যাটাস</div>
+          <h1><span id="gearIcon" class="gear">⚙️</span> লটারি অটো বট — মেশিন ড্যাশবোর্ড</h1>
+          <div class="sub">প্রতিদিন দুপুর ১:১৫, সন্ধ্যা ৬:১৫ ও রাত ৮:১৫ (IST) — সম্পূর্ণ স্বয়ংক্রিয় প্রসেসিং ইউনিট</div>
         </div>
-        <div>
-          <span id="overallBadge" class="badge idle">লোড হচ্ছে...</span>
+        <div class="btn-group">
+          <span id="overallBadge" class="badge idle"><span class="dot"></span><span id="badgeText">লোড হচ্ছে...</span></span>
+          <button class="demo-btn" onclick="runDemoSimulation()">▶ ডেমো অ্যানিমেশন দেখুন</button>
           <button onclick="loadStatus()">🔄 রিফ্রেশ</button>
         </div>
       </header>
       <div id="errorBox" class="err-box"></div>
+    </div>
+
+    <!-- Animated Machine Processing Unit -->
+    <div class="glass">
+      <div class="progress-header">
+        <span id="machineStatusText">🔧 মেশিন প্রস্তুত — পরবর্তী শিডিউলের অপেক্ষায়</span>
+        <span id="progressPct" class="pct">0%</span>
+      </div>
+      <div class="progress-track">
+        <div id="progressFill" class="progress-fill"></div>
+      </div>
+
+      <div class="pipeline" id="pipelineNodes">
+        <div class="node" data-idx="0"><span class="icon">📥</span><div class="label">১. PDF ডাউনলোড</div><div class="state-txt">অপেক্ষায়</div></div>
+        <div class="node" data-idx="1"><span class="icon">🖼️</span><div class="label">২. টেক্সট ও JPG</div><div class="state-txt">অপেক্ষায়</div></div>
+        <div class="node" data-idx="2"><span class="icon">🤖</span><div class="label">৩. Gemini AI স্ক্রিপ্ট</div><div class="state-txt">অপেক্ষায়</div></div>
+        <div class="node" data-idx="3"><span class="icon">📄</span><div class="label">৪. Google Docs আপডেট</div><div class="state-txt">অপেক্ষায়</div></div>
+        <div class="node" data-idx="4"><span class="icon">🎙️</span><div class="label">৫. বাংলা ভয়েসওভার</div><div class="state-txt">অপেক্ষায়</div></div>
+        <div class="node" data-idx="5"><span class="icon">🎬</span><div class="label">৬. ভিডিও রেন্ডার</div><div class="state-txt">অপেক্ষায়</div></div>
+        <div class="node" data-idx="6"><span class="icon">🚀</span><div class="label">৭. YouTube পাবলিশ</div><div class="state-txt">অপেক্ষায়</div></div>
+      </div>
+      <div class="info-note">
+        💡 <strong>নোট:</strong> GitHub Actions প্রতিবার কাজ শেষ করার পর <code>status.json</code> আপডেট করে, তাই লাইভ রান চলাকালীন এখানে অটোমেটিক রিফ্রেশ (প্রতি ১৫ সেকেন্ডে) চালু থাকে। মেশিনটি কীভাবে কাজ করে তা এখনই দেখতে উপরের <strong>“ডেমো অ্যানিমেশন দেখুন”</strong> বাটনে ক্লিক করুন।
+      </div>
     </div>
 
     <div class="grid">
@@ -104,13 +234,15 @@
 
     <div class="glass links">
       <h3>🔗 গুরুত্বপূর্ণ লিংক</h3>
-      <a id="docLink" href="#" target="_blank">📄 Google Docs টেম্পলেট</a>
-      <a id="pdfLink" href="#" target="_blank" style="display:none;">📥 সর্বশেষ PDF</a>
-      <a id="ytLink" href="#" target="_blank" style="display:none;">▶️ সর্বশেষ YouTube ভিডিও</a>
+      <div style="margin-top:10px; display:flex; flex-wrap:wrap; gap:10px;">
+        <a id="docLink" href="#" target="_blank">📄 Google Docs টেম্পলেট</a>
+        <a id="pdfLink" href="#" target="_blank" style="display:none;">📥 সর্বশেষ PDF</a>
+        <a id="ytLink" href="#" target="_blank" style="display:none;">▶️ সর্বশেষ YouTube ভিডিও</a>
+      </div>
     </div>
 
     <div class="glass">
-      <h3>⚙️ সর্বশেষ রানের ধাপসমূহ</h3>
+      <h3>⚙️ সর্বশেষ রানের লাইভ লগ</h3>
       <div id="stepsList">লোড হচ্ছে...</div>
     </div>
 
@@ -137,21 +269,158 @@
   <script>
     const statusMap = {
       idle: ["অপেক্ষমান", "idle"],
-      running: ["চলছে...", "running"],
+      running: ["মেশিন চলছে...", "running"],
       success: ["সফলভাবে সম্পন্ন", "success"],
       error: ["ত্রুটি হয়েছে", "error"]
     };
 
+    const totalSteps = 7;
+    let demoTimer = null;
+
+    function resetNodes() {
+      document.querySelectorAll(".node").forEach(n => {
+        n.className = "node";
+        n.querySelector(".state-txt").textContent = "অপেক্ষায়";
+      });
+    }
+
+    function updateMachineUI(status, steps, errorMsg) {
+      resetNodes();
+      const fill = document.getElementById("progressFill");
+      const pctEl = document.getElementById("progressPct");
+      const mText = document.getElementById("machineStatusText");
+      const gear = document.getElementById("gearIcon");
+      const nodes = document.querySelectorAll(".node");
+
+      fill.classList.remove("error-fill");
+      gear.classList.remove("fast");
+
+      const okSteps = new Set();
+      let runningIdx = -1;
+      let errIdx = -1;
+
+      (steps || []).forEach(s => {
+        const match = (s.step || "").match(/^([১-৭1-7])/);
+        const bnMap = { "১": 0, "২": 1, "৩": 2, "৪": 3, "৫": 4, "৬": 5, "৭": 6, "1": 0, "2": 1, "3": 2, "4": 3, "5": 4, "6": 5, "7": 6 };
+        const idx = match ? bnMap[match[1]] : -1;
+        if (idx >= 0) {
+          if (s.state === "ok") okSteps.add(idx);
+          else if (s.state === "running") runningIdx = idx;
+          else if (s.state === "error") errIdx = idx;
+        } else if (s.state === "error" && okSteps.size < totalSteps) {
+          errIdx = okSteps.size;
+        }
+      });
+
+      okSteps.forEach(i => {
+        nodes[i].classList.add("done");
+        nodes[i].querySelector(".state-txt").textContent = "✅ সম্পন্ন";
+      });
+
+      let pct = Math.round((okSteps.size / totalSteps) * 100);
+
+      if (status === "running") {
+        gear.classList.add("fast");
+        if (runningIdx >= 0 && !okSteps.has(runningIdx)) {
+          nodes[runningIdx].classList.add("active");
+          nodes[runningIdx].querySelector(".state-txt").textContent = "চলছে...";
+          pct = Math.max(pct, Math.round(((runningIdx + 0.5) / totalSteps) * 100));
+          mText.textContent = "⚡ প্রসেসিং চলছে: " + nodes[runningIdx].querySelector(".label").textContent;
+        } else {
+          mText.textContent = "⚡ মেশিন চালু হয়েছে...";
+        }
+      } else if (status === "success") {
+        pct = 100;
+        nodes.forEach(n => {
+          n.className = "node done";
+          n.querySelector(".state-txt").textContent = "✅ সম্পন্ন";
+        });
+        mText.textContent = "🎉 সব ৭টি ধাপ সফলভাবে সম্পন্ন হয়েছে!";
+      } else if (status === "error") {
+        fill.classList.add("error-fill");
+        const failNodeIdx = errIdx >= 0 ? errIdx : Math.min(okSteps.size, totalSteps - 1);
+        nodes[failNodeIdx].classList.add("fail");
+        nodes[failNodeIdx].querySelector(".state-txt").textContent = "❌ থেমেছে";
+        pct = Math.max(12, Math.round((failNodeIdx / totalSteps) * 100));
+        mText.textContent = "⚠️ মেশিন থেমেছে: " + (errorMsg || "ত্রুটি পাওয়া গেছে");
+      } else {
+        pct = 0;
+        mText.textContent = "🔧 মেশিন প্রস্তুত — পরবর্তী শিডিউলের অপেক্ষায় (1:15 / 6:15 / 8:15 PM IST)";
+      }
+
+      fill.style.width = pct + "%";
+      pctEl.textContent = pct + "%";
+    }
+
+    function runDemoSimulation() {
+      if (demoTimer) clearInterval(demoTimer);
+      const demoLabels = [
+        "১. PDF ডাউনলোড",
+        "২. টেক্সট ও JPG",
+        "৩. Gemini AI স্ক্রিপ্ট",
+        "৪. Google Docs আপডেট",
+        "৫. বাংলা ভয়েসওভার",
+        "৬. ভিডিও রেন্ডার",
+        "৭. YouTube পাবলিশ"
+      ];
+      let stepIdx = 0;
+      const stepsLog = [];
+      document.getElementById("badgeText").textContent = "ডেমো চলছে...";
+      document.getElementById("overallBadge").className = "badge running";
+      document.getElementById("errorBox").style.display = "none";
+
+      function tick() {
+        if (stepIdx < totalSteps) {
+          if (stepIdx > 0) {
+            stepsLog[stepsLog.length - 1].state = "ok";
+          }
+          stepsLog.push({
+            time: new Date().toLocaleTimeString("bn-BD"),
+            step: demoLabels[stepIdx],
+            state: "running",
+            detail: "মেশিন এই ধাপটি প্রসেস করছে (ডেমো)..."
+          });
+          updateMachineUI("running", stepsLog, "");
+          renderSteps(stepsLog);
+          stepIdx++;
+        } else {
+          stepsLog[stepsLog.length - 1].state = "ok";
+          clearInterval(demoTimer);
+          demoTimer = null;
+          document.getElementById("badgeText").textContent = "ডেমো সম্পন্ন";
+          document.getElementById("overallBadge").className = "badge success";
+          updateMachineUI("success", stepsLog, "");
+          renderSteps(stepsLog);
+        }
+      }
+
+      tick();
+      demoTimer = setInterval(tick, 1100);
+    }
+
+    function renderSteps(steps) {
+      const stepsList = document.getElementById("stepsList");
+      stepsList.innerHTML = (steps || []).map(s => `
+        <div class="step-item step-${s.state || 'ok'}">
+          <div>
+            <strong>${s.step}</strong>
+            <div style="color:#cbd5e1;font-size:0.84rem;">${s.detail || ""}</div>
+          </div>
+          <div style="color:#94a3b8;font-size:0.78rem;white-space:nowrap;">${s.time || ""}</div>
+        </div>
+      `).join("") || "<div>কোনো ধাপ রেকর্ড হয়নি</div>";
+    }
+
     async function loadStatus() {
+      if (demoTimer) { clearInterval(demoTimer); demoTimer = null; }
       try {
         const res = await fetch("../status.json?t=" + Date.now());
         if (!res.ok) throw new Error("status.json পাওয়া যায়নি");
         const data = await res.json();
 
         const [label, cls] = statusMap[data.overall_status] || ["অজানা", "idle"];
-        const badge = document.getElementById("overallBadge");
-        badge.textContent = label;
-        badge.className = "badge " + cls;
+        document.getElementById("badgeText").textContent = label;
+        document.getElementById("overallBadge").className = "badge " + cls;
 
         document.getElementById("lastUpdated").textContent = data.last_updated || "-";
         document.getElementById("slotInfo").textContent = `${data.current_date || "-"} | ${data.current_slot || "-"}`;
@@ -168,20 +437,12 @@
 
         if (data.latest_doc_url) document.getElementById("docLink").href = data.latest_doc_url;
         const pdfLink = document.getElementById("pdfLink");
-        if (data.latest_pdf_url) { pdfLink.href = data.latest_pdf_url; pdfLink.style.display = "inline-block"; }
+        if (data.latest_pdf_url) { pdfLink.href = data.latest_pdf_url; pdfLink.style.display = "inline-flex"; }
         const ytLink = document.getElementById("ytLink");
-        if (data.latest_video_url) { ytLink.href = data.latest_video_url; ytLink.style.display = "inline-block"; }
+        if (data.latest_video_url) { ytLink.href = data.latest_video_url; ytLink.style.display = "inline-flex"; }
 
-        const stepsList = document.getElementById("stepsList");
-        stepsList.innerHTML = (data.steps || []).map(s => `
-          <div class="step-item step-${s.state || 'ok'}">
-            <div>
-              <strong>${s.step}</strong>
-              <div style="color:#cbd5e1;font-size:0.85rem;">${s.detail || ""}</div>
-            </div>
-            <div style="color:#94a3b8;font-size:0.8rem;white-space:nowrap;">${s.time || ""}</div>
-          </div>
-        `).join("") || "<div>কোনো ধাপ রেকর্ড হয়নি</div>";
+        updateMachineUI(data.overall_status, data.steps || [], data.error || "");
+        renderSteps(data.steps || []);
 
         const hb = document.getElementById("historyBody");
         if (data.history && data.history.length > 0) {
@@ -197,13 +458,13 @@
           hb.innerHTML = '<tr><td colspan="4">কোনো হিস্ট্রি এখনো নেই</td></tr>';
         }
       } catch (err) {
-        document.getElementById("overallBadge").textContent = "ডেটা লোড হয়নি";
+        document.getElementById("badgeText").textContent = "ডেটা লোড হয়নি";
         document.getElementById("stepsList").textContent = "status.json লোড করতে সমস্যা: " + err.message;
       }
     }
 
     loadStatus();
-    setInterval(loadStatus, 30000);
+    setInterval(() => { if (!demoTimer) loadStatus(); }, 15000);
   </script>
 </body>
 </html>
