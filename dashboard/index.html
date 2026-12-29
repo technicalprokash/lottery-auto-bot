@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>লটারি অটো বট — ব্যাকএন্ড ড্যাশবোর্ড</title>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+Bengali:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Noto Serif Bengali', system-ui, sans-serif;
+      background: radial-gradient(circle at top left, #1e293b, #0f172a 60%, #020617);
+      color: #f8fafc;
+      min-height: 100vh;
+      padding: 20px;
+    }
+    .container { max-width: 1050px; margin: 0 auto; }
+    .glass {
+      background: rgba(255, 255, 255, 0.06);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 16px;
+      padding: 20px;
+      margin-bottom: 18px;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.35);
+    }
+    header {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
+    }
+    h1 { font-size: 1.5rem; }
+    .sub { color: #cbd5e1; font-size: 0.9rem; margin-top: 4px; }
+    .badge {
+      padding: 6px 14px; border-radius: 999px; font-weight: 700; font-size: 0.9rem;
+      border: 1px solid rgba(255,255,255,0.2);
+    }
+    .idle { background: rgba(148,163,184,0.25); color: #e2e8f0; }
+    .running { background: rgba(250,204,21,0.2); color: #fde047; }
+    .success { background: rgba(34,197,94,0.2); color: #86efac; }
+    .error { background: rgba(239,68,68,0.25); color: #fca5a5; }
+    .grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px;
+    }
+    .stat-label { font-size: 0.85rem; color: #94a3b8; }
+    .stat-val { font-size: 1.05rem; font-weight: 700; margin-top: 6px; word-break: break-word; }
+    .links a, button {
+      display: inline-block; margin-right: 10px; margin-top: 8px;
+      padding: 8px 14px; border-radius: 10px; text-decoration: none;
+      color: #fff; background: rgba(56,189,248,0.2); border: 1px solid rgba(56,189,248,0.45);
+      cursor: pointer; font-family: inherit; font-size: 0.9rem;
+    }
+    .links a:hover, button:hover { background: rgba(56,189,248,0.35); }
+    .step-item {
+      display: flex; justify-content: space-between; align-items: flex-start; gap: 12px;
+      padding: 10px 12px; border-radius: 10px; background: rgba(15,23,42,0.55);
+      margin-top: 8px; border-left: 4px solid #64748b;
+    }
+    .step-ok { border-left-color: #22c55e; }
+    .step-running { border-left-color: #eab308; }
+    .step-error { border-left-color: #ef4444; }
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 0.9rem; }
+    th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid rgba(255,255,255,0.1); }
+    th { color: #94a3b8; }
+    .err-box {
+      background: rgba(239,68,68,0.15); border: 1px solid rgba(239,68,68,0.45);
+      padding: 12px; border-radius: 10px; color: #fecaca; margin-top: 10px; display: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="glass">
+      <header>
+        <div>
+          <h1>🎰 লটারি অটো বট — ব্যাকএন্ড ড্যাশবোর্ড</h1>
+          <div class="sub">প্রতিদিন ১টা, ৬টা ও ৮টার অটোমেটিক PDF → Google Docs → অডিও → ভিডিও → YouTube স্ট্যাটাস</div>
+        </div>
+        <div>
+          <span id="overallBadge" class="badge idle">লোড হচ্ছে...</span>
+          <button onclick="loadStatus()">🔄 রিফ্রেশ</button>
+        </div>
+      </header>
+      <div id="errorBox" class="err-box"></div>
+    </div>
+
+    <div class="grid">
+      <div class="glass">
+        <div class="stat-label">সর্বশেষ আপডেট</div>
+        <div class="stat-val" id="lastUpdated">-</div>
+      </div>
+      <div class="glass">
+        <div class="stat-label">স্লট ও তারিখ</div>
+        <div class="stat-val" id="slotInfo">-</div>
+      </div>
+      <div class="glass">
+        <div class="stat-label">১ম পুরস্কার</div>
+        <div class="stat-val" id="firstPrize">-</div>
+      </div>
+      <div class="glass">
+        <div class="stat-label">বর্তমান ধাপ</div>
+        <div class="stat-val" id="currentStep">-</div>
+      </div>
+    </div>
+
+    <div class="glass links">
+      <h3>🔗 গুরুত্বপূর্ণ লিংক</h3>
+      <a id="docLink" href="#" target="_blank">📄 Google Docs টেম্পলেট</a>
+      <a id="pdfLink" href="#" target="_blank" style="display:none;">📥 সর্বশেষ PDF</a>
+      <a id="ytLink" href="#" target="_blank" style="display:none;">▶️ সর্বশেষ YouTube ভিডিও</a>
+    </div>
+
+    <div class="glass">
+      <h3>⚙️ সর্বশেষ রানের ধাপসমূহ</h3>
+      <div id="stepsList">লোড হচ্ছে...</div>
+    </div>
+
+    <div class="glass">
+      <h3>📜 আগের রানের হিস্ট্রি</h3>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>সময়</th>
+              <th>স্লট</th>
+              <th>অবস্থা</th>
+              <th>বিস্তারিত / ভিডিও</th>
+            </tr>
+          </thead>
+          <tbody id="historyBody">
+            <tr><td colspan="4">কোনো হিস্ট্রি এখনো নেই</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const statusMap = {
+      idle: ["অপেক্ষমান", "idle"],
+      running: ["চলছে...", "running"],
+      success: ["সফলভাবে সম্পন্ন", "success"],
+      error: ["ত্রুটি হয়েছে", "error"]
+    };
+
+    async function loadStatus() {
+      try {
+        const res = await fetch("../status.json?t=" + Date.now());
+        if (!res.ok) throw new Error("status.json পাওয়া যায়নি");
+        const data = await res.json();
+
+        const [label, cls] = statusMap[data.overall_status] || ["অজানা", "idle"];
+        const badge = document.getElementById("overallBadge");
+        badge.textContent = label;
+        badge.className = "badge " + cls;
+
+        document.getElementById("lastUpdated").textContent = data.last_updated || "-";
+        document.getElementById("slotInfo").textContent = `${data.current_date || "-"} | ${data.current_slot || "-"}`;
+        document.getElementById("firstPrize").textContent = data.latest_first_prize || "-";
+        document.getElementById("currentStep").textContent = data.current_step || "-";
+
+        const errBox = document.getElementById("errorBox");
+        if (data.error) {
+          errBox.style.display = "block";
+          errBox.textContent = "❌ সর্বশেষ ত্রুটি: " + data.error;
+        } else {
+          errBox.style.display = "none";
+        }
+
+        if (data.latest_doc_url) document.getElementById("docLink").href = data.latest_doc_url;
+        const pdfLink = document.getElementById("pdfLink");
+        if (data.latest_pdf_url) { pdfLink.href = data.latest_pdf_url; pdfLink.style.display = "inline-block"; }
+        const ytLink = document.getElementById("ytLink");
+        if (data.latest_video_url) { ytLink.href = data.latest_video_url; ytLink.style.display = "inline-block"; }
+
+        const stepsList = document.getElementById("stepsList");
+        stepsList.innerHTML = (data.steps || []).map(s => `
+          <div class="step-item step-${s.state || 'ok'}">
+            <div>
+              <strong>${s.step}</strong>
+              <div style="color:#cbd5e1;font-size:0.85rem;">${s.detail || ""}</div>
+            </div>
+            <div style="color:#94a3b8;font-size:0.8rem;white-space:nowrap;">${s.time || ""}</div>
+          </div>
+        `).join("") || "<div>কোনো ধাপ রেকর্ড হয়নি</div>";
+
+        const hb = document.getElementById("historyBody");
+        if (data.history && data.history.length > 0) {
+          hb.innerHTML = data.history.map(h => `
+            <tr>
+              <td>${h.time || ""}</td>
+              <td>${h.slot || ""}</td>
+              <td>${h.status === "success" ? "✅ সফল" : "❌ ত্রুটি"}</td>
+              <td>${h.video_url ? `<a href="${h.video_url}" target="_blank" style="color:#38bdf8;">${h.title || "ভিডিও দেখুন"}</a>` : (h.error || "-")}</td>
+            </tr>
+          `).join("");
+        } else {
+          hb.innerHTML = '<tr><td colspan="4">কোনো হিস্ট্রি এখনো নেই</td></tr>';
+        }
+      } catch (err) {
+        document.getElementById("overallBadge").textContent = "ডেটা লোড হয়নি";
+        document.getElementById("stepsList").textContent = "status.json লোড করতে সমস্যা: " + err.message;
+      }
+    }
+
+    loadStatus();
+    setInterval(loadStatus, 30000);
+  </script>
+</body>
+</html>

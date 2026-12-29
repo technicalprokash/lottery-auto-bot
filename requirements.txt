@@ -1,0 +1,7 @@
+requests
+beautifulsoup4
+PyMuPDF
+Pillow
+google-genai
+google-api-python-client
+google-auth-oauthlib
