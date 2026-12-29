@@ -1,9 +1,9 @@
 {
-  "last_updated": "এখনো রান হয়নি",
-  "overall_status": "idle",
-  "current_slot": "অপেক্ষমান (1PM / 6PM / 8PM)",
-  "current_date": "-",
-  "current_step": "সেটআপ সম্পন্ন করে GitHub Actions থেকে রান করুন",
+  "last_updated": "2026-12-30 12:33:28 AM IST",
+  "overall_status": "error",
+  "current_slot": "1PM (দুপুর ১টা)",
+  "current_date": "30-12-2026",
+  "current_step": "ত্রুটি (Error)",
   "latest_pdf_url": "",
   "latest_doc_url": "https://docs.google.com/document/d/1mLxzNuLTaXMrQe4nBppAaFtMRKWBg2Ppy8K-euuGqHc/edit",
   "latest_video_url": "",
@@ -11,12 +11,27 @@
   "latest_first_prize": "",
   "steps": [
     {
-      "time": "--:--",
-      "step": "বট রেডি",
-      "state": "ok",
-      "detail": "প্রথমবার GitHub Actions চললে এখানে সব লাইভ স্টেপ দেখা যাবে।"
+      "time": "12:33:11 AM",
+      "step": "১. PDF ডাউনলোড",
+      "state": "running",
+      "detail": "30-12-2026 দুপুর ১টা রেজাল্ট খোঁজা হচ্ছে..."
+    },
+    {
+      "time": "12:33:28 AM",
+      "step": "ত্রুটি (Error)",
+      "state": "error",
+      "detail": "Valid %PDF not found for 30-12-2026 1PM"
     }
   ],
-  "history": [],
-  "error": ""
+  "history": [
+    {
+      "time": "30-12-2026 12:33 AM IST",
+      "slot": "1PM (দুপুর ১টা)",
+      "status": "error",
+      "title": "",
+      "video_url": "",
+      "error": "Valid %PDF not found for 30-12-2026 1PM"
+    }
+  ],
+  "error": "Valid %PDF not found for 30-12-2026 1PM"
 }
