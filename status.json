@@ -1,5 +1,5 @@
 {
-  "last_updated": "2026-12-31 01:23:46 AM IST",
+  "last_updated": "2026-12-31 02:25:32 AM IST",
   "overall_status": "error",
   "current_slot": "1PM (দুপুর ১টা)",
   "current_date": "31-12-2026",
@@ -11,19 +11,27 @@
   "latest_first_prize": "",
   "steps": [
     {
-      "time": "01:23:44 AM",
+      "time": "02:25:31 AM",
       "step": "১. PDF ডাউনলোড",
       "state": "running",
       "detail": "31-12-2026 দুপুর ১টা রেজাল্ট খোঁজা হচ্ছে..."
     },
     {
-      "time": "01:23:46 AM",
+      "time": "02:25:32 AM",
       "step": "ত্রুটি (Error)",
       "state": "error",
       "detail": "Valid %PDF not found for 31-12-2026 1PM"
     }
   ],
   "history": [
+    {
+      "time": "31-12-2026 02:25 AM IST",
+      "slot": "1PM (দুপুর ১টা)",
+      "status": "error",
+      "title": "",
+      "video_url": "",
+      "error": "Valid %PDF not found for 31-12-2026 1PM"
+    },
     {
       "time": "31-12-2026 01:23 AM IST",
       "slot": "1PM (দুপুর ১টা)",
